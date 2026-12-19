@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6 ශ්‍රේණිය ගණිතය - සංඛ්‍යා අවබෝධය</title>
+  <style>
+    :root {
+      --blue-dark: #0f294a;
+      --blue-mid: #1d4ed8;
+      --blue-light: #eff6ff;
+      --gold: #facc15;
+      --ok: #15803d;
+      --bad: #b91c1c;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Noto Sans Sinhala", sans-serif; }
+    body { margin: 0; background: linear-gradient(160deg, #0b1f3a, #1e3a8a); color: #0f172a; min-height: 100vh; padding: 14px; }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    .card { background: #fff; border-radius: 18px; padding: 20px; box-shadow: 0 14px 36px rgba(0,0,0,.28); margin-bottom: 16px; }
+    .hero { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; background: linear-gradient(135deg, #0f294a, #1d4ed8); color: #fff; }
+    .avatar { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 4px solid var(--gold); background: #1e293b; flex: 0 0 auto; }
+    h1 { margin: 0 0 4px; font-size: 1.45rem; }
+    .muted { opacity: .9; font-size: .95rem; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+    input[type="text"] { flex: 1; min-width: 210px; padding: 12px 14px; border-radius: 12px; border: 2px solid #cbd5e1; font-size: 1rem; }
+    button { border: 0; border-radius: 12px; padding: 12px 16px; font-weight: 700; cursor: pointer; font-size: .98rem; }
+    .btn-primary { background: #16a34a; color: #fff; }
+    .btn-blue { background: #1d4ed8; color: #fff; }
+    .btn-ghost { background: #e2e8f0; color: #0f172a; }
+    .opts { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
+    @media (min-width: 600px) { .opts { grid-template-columns: 1fr 1fr; } }
+    .opt { text-align: left; background: var(--blue-light); border: 2px solid #93c5fd; color: #0f172a; }
+    .opt.correct { background: #dcfce7; border-color: var(--ok); }
+    .opt.wrong { background: #fee2e2; border-color: var(--bad); }
+    .coach { display: none; gap: 14px; align-items: flex-start; background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 14px; padding: 14px; margin-top: 14px; }
+    .coach.show { display: flex; }
+    .topbar { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-weight: 700; color: var(--blue-dark); }
+    .cert { display: none; background: linear-gradient(145deg, #0b2545, #134074, #1d4ed8); color: #fff; border: 6px solid var(--gold); border-radius: 22px; padding: 26px; text-align: center; }
+    .cert.show { display: block; }
+    .grade-big { font-size: 4.5rem; font-weight: 900; color: var(--gold); line-height: 1; margin: 10px 0; }
+    .student-big { font-size: 1.7rem; font-weight: 800; margin: 8px 0 14px; text-decoration: underline; text-underline-offset: 6px; }
+    .pill { display: inline-block; background: rgba(255,255,255,.16); padding: 6px 12px; border-radius: 999px; font-size: .9rem; margin: 4px; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .cert { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card hero no-print">
+    <img id="teacherImg" class="avatar" alt="අමිල සම්පත්" src="" />
+    <div style="flex:1; min-width:240px;">
+      <h1>6 ශ්‍රේණිය — ගණිතය</h1>
+      <div class="muted">පුනරීක්ෂණ ප්‍රශ්න පත්‍රය • 1 පාඩම: සංඛ්‍යා අවබෝධය</div>
+      <div class="muted"><strong>අමිල සම්පත්</strong> • 📞 071-8381690</div>
+      <div class="row">
+        <label class="btn-ghost" style="padding:9px 13px; border-radius:10px; cursor:pointer;">
+          📷 මගේ ඡායාරූපය තෝරන්න
+          <input id="photoInput" type="file" accept="image/*" hidden />
+        </label>
+        <button id="soundBtn" class="btn-ghost" type="button">🔊 හඬ: ON</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="startCard" class="card no-print">
+    <h2 style="margin-top:0;">ශිෂ්‍ය තොරතුරු</h2>
+    <p class="muted">ප්‍රශ්න 25 • එක් ප්‍රශ්නයකට ලකුණු 4 බැගින් මුළු ලකුණු 100 • එක් අවස්ථාවක් පමණි.</p>
+    <div class="row">
+      <input id="studentName" type="text" placeholder="දරුවාගේ සම්පූර්ණ නම ඇතුළත් කරන්න" />
+      <button id="startBtn" class="btn-primary" type="button">ආරම්භ කරන්න</button>
+    </div>
+  </div>
+
+  <div id="quizCard" class="card no-print" style="display:none;">
+    <div class="topbar">
+      <span id="qCounter">ප්‍රශ්නය 1 / 25</span>
+      <span id="qPart">කලාප තේරීම</span>
+      <span id="qScore">ලකුණු: 0</span>
+    </div>
+    <h2 id="qText" style="margin:14px 0 6px; font-size:1.2rem;"></h2>
+    <div id="opts" class="opts"></div>
+
+    <div id="coach" class="coach">
+      <img id="coachImg" class="avatar" style="width:68px;height:68px;" alt="ගුරුතුමා" src="" />
+      <div>
+        <div id="coachTitle" style="font-weight:800; margin-bottom:4px;"></div>
+        <div id="coachSteps" style="line-height:1.55;"></div>
+      </div>
+    </div>
+
+    <div class="row" style="justify-content:flex-end;">
+      <button id="nextBtn" class="btn-blue" type="button" style="display:none;">ඊළඟ ප්‍රශ්නය →</button>
+    </div>
+  </div>
+
+  <div id="certCard" class="cert">
+    <div class="pill">6 ශ්‍රේණිය • ගණිතය • පුනරීක්ෂණ ඇගයීම</div>
+    <h2 style="margin:10px 0 4px;">සහතික පත්‍රය</h2>
+    <div class="muted">සංඛ්‍යා අවබෝධය (1 පාඩම) සාර්ථකව සම්පූර්ණ කළ</div>
+    <div id="certName" class="student-big">-</div>
+    <div id="certGrade" class="grade-big">A</div>
+    <div id="certMarks" style="font-size:1.25rem; font-weight:700;">ලකුණු: 0 / 100</div>
+    <div class="muted" style="margin-top:14px;">ගුරුතුමා: අමිල සම්පත් • 📞 071-8381690</div>
+
+    <div class="row no-print" style="justify-content:center; margin-top:20px;">
+      <button class="btn-primary" type="button" onclick="window.print()">🖨️ PDF / Print පිටපත</button>
+      <a id="waLink" class="btn-blue" style="text-decoration:none; padding:12px 16px; border-radius:12px; color:#fff; font-weight:700;" target="_blank" rel="noopener">💬 WhatsApp (071-8381690)</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+    <rect width="160" height="160" rx="80" fill="#1e3a8a"/>
+    <circle cx="80" cy="60" r="28" fill="#fde68a"/>
+    <path d="M32 142c6-28 28-42 48-42s42 14 48 42" fill="#38bdf8"/>
+    <text x="80" y="152" text-anchor="middle" fill="#fff" font-size="14" font-family="sans-serif">අමිල සම්පත්</text>
+  </svg>`
+);
+
+const PHOTO_KEY = "amila_grade6_photo_v1";
+const LOCK_KEY  = "amila_grade6_done_v1";
+let soundOn = true;
+let idx = 0;
+let score = 0;
+let answers = [];
+
+const QUESTIONS = [
+  // 1-7: කලාප තේරීම (ඉලක්කම් 12 සංඛ්‍යා)
+  { part:"කලාප තේරීම", q:"412,568,901,234 හි 568 අයත් කලාපය කුමක්ද?", opts:["බිලියන","මිලියන","දහස්","ඒකක"], ans:1, tip:"කලාප 4: බිලියන | මිලියන | දහස් | ඒකක. 568 ඇත්තේ මිලියන කලාපයේයි." },
+  { part:"කලාප තේරීම", q:"905,123,456,789 හි 905 අයත් කලාපය කුමක්ද?", opts:["බිලියන","මිලියන","දහස්","ඒකක"], ans:0, tip:"වම්පසම කලාපය (905) බිලියන කලාපයයි." },
+  { part:"කලාප තේරීම", q:"120,340,789,612 හි 789 අයත් කලාපය කුමක්ද?", opts:["බිලියන","මිලියන","දහස්","ඒකක"], ans:2, tip:"දකුණේ සිට තුන්වන කණ්ඩායම (789) දහස් කලාපයයි." },
+  { part:"කලාප තේරීම", q:"600,000,000,045 හි 045 අයත් කලාපය කුමක්ද?", opts:["බිලියන","මිලියන","දහස්","ඒකක"], ans:3, tip:"අවසන් ඉලක්කම් තුන (045) ඒකක කලාපයයි." },
+  { part:"කලාප තේරීම", q:"ඉලක්කම් 12 සංඛ්‍යාවක ඇති කලාප ගණන කීයද?", opts:["2","3","4","5"], ans:2, tip:"බිලියන, මිලියන, දහස්, ඒකක ලෙස කලාප 4ක් ඇත." },
+  { part:"කලාප තේරීම", q:"318,942,105,000 හි මිලියන කලාපයේ සංඛ්‍යාව කුමක්ද?", opts:["318","942","105","000"], ans:1, tip:"කලාප වෙන් කළ විට: 318 (බිලියන), 942 (මිලියන), 105 (දහස්), 000 (ඒකක)." },
+  { part:"කලාප තේරීම", q:"750,000,000,000 හි බිලියන කලාපයේ අගය කුමක්ද?", opts:["75","750","7","7500"], ans:1, tip:"බිලියන කලාපයේ 750 ඇත." },
+
+  // 8-13: අකුරින් ලිවීම
+  { part:"අකුරින් ලිවීම", q:"2,000,000 අකුරින් ලියන්නේ කෙසේද?", opts:["දෙලක්ෂය","මිලියන දෙක","බිලියන දෙක","දෙදහස"], ans:1, tip:"බිංදු 6ක් (1,000,000) මිලියනයකි. එබැවින් 2,000,000 = මිලියන දෙක." },
+  { part:"අකුරින් ලිවීම", q:"5,400,000 අකුරින් ලියන්නේ කෙසේද?", opts:["මිලියන පහයි හාරසිය දහස","මිලියන පහයි හාරසියය","බිලියන පහයි හාරසිය දහස","පන්ලක්ෂ හාරසිය දහස"], ans:0, tip:"5 (මිලියන) + 400 (දහස්) → මිලියන පහයි හාරසිය දහස." },
+  { part:"අකුරින් ලිවීම", q:"1,000,000,000 අකුරින් කුමක්ද?", opts:["මිලියනය","බිලියනය","දහස","කෝටිය"], ans:1, tip:"1,000,000,000 යනු බිලියනයයි." },
+  { part:"අකුරින් ලිවීම", q:"12,050,000 අකුරින් ලියන්න.", opts:["මිලියන දොළහයි පනස් දහස","බිලියන දොළහයි පනස","මිලියන දොළහයි පන්සියය","දොළොස් ලක්ෂ පනස් දහස"], ans:0, tip:"12 මිලියන + 050 දහස් → මිලියන දොළහයි පනස් දහස." },
+  { part:"අකුරින් ලිවීම", q:"3,000,000,200 අකුරින් ලියන්න.", opts:["බිලියන තුනයි දෙසියය","මිලියන තුනයි දෙසියය","බිලියන තුනයි දෙදහස","බිලියන තිහයි දෙසියය"], ans:0, tip:"3 බිලියන + 200 ඒකක → බිලියන තුනයි දෙසියය." },
+  { part:"අකුරින් ලිවීම", q:"800,000 අකුරින් කුමක්ද?", opts:["අටසිය දහස","මිලියන අට","බිලියන අට","අසූ දහස"], ans:0, tip:"800,000 යනු අටසිය දහසයි." },
+
+  // 14-19: ඉලක්කමෙන් ලිවීම
+  { part:"ඉලක්කමෙන් ලිවීම", q:"මිලියන හතයි පන්සිය දහස ඉලක්කමෙන් ලියන්න.", opts:["7,500,000","7,050,000","750,000","7,000,500"], ans:0, tip:"මිලියන 7 + දහස් 500 = 7,500,000." },
+  { part:"ඉලක්කමෙන් ලිවීම", q:"බිලියන දෙකයි මිලියන පහ ඉලක්කමෙන් ලියන්න.", opts:["2,005,000,000","2,500,000,000","2,000,005,000","205,000,000"], ans:0, tip:"2,000,000,000 + 5,000,000 = 2,005,000,000." },
+  { part:"ඉලක්කමෙන් ලිවීම", q:"මිලියන එකයි විසිපහ ඉලක්කමෙන් ලියන්න.", opts:["1,000,025","1,025,000","125,000","1,000,250"], ans:0, tip:"1,000,000 + 25 = 1,000,025." },
+  { part:"ඉලක්කමෙන් ලිවීම", q:"දහස් තුන්සිය හතළිස් පහ ඉලක්කමෙන් ලියන්න.", opts:["345,000","3,450","34,500","3,045"], ans:0, tip:"345 × 1,000 = 345,000." },
+  { part:"ඉලක්කමෙන් ලිවීම", q:"බිලියන නවයයි මිලියන දහය ඉලක්කමෙන් ලියන්න.", opts:["9,010,000,000","9,100,000,000","9,001,000,000","910,000,000"], ans:0, tip:"9,000,000,000 + 10,000,000 = 9,010,000,000." },
+  { part:"ඉලක්කමෙන් ලිවීම", q:"මිලියන හතරයි දහස් දෙක ඉලක්කමෙන් ලියන්න.", opts:["4,002,000","4,020,000","4,200,000","402,000"], ans:0, tip:"4,000,000 + 2,000 = 4,002,000." },
+
+  // 20-25: ස්ථානීය අගය
+  { part:"ස්ථානීය අගය", q:"4,567,890 හි 5 හි ස්ථානීය අගය කුමක්ද?", opts:["500,000","50,000","5,000,000","5,000"], ans:0, tip:"5 පසු ඉලක්කම් 5ක් ඇත → 500,000." },
+  { part:"ස්ථානීය අගය", q:"82,194,300 හි 2 හි ස්ථානීය අගය කුමක්ද?", opts:["2,000,000","200,000","20,000,000","20,000"], ans:0, tip:"2 පසු ඉලක්කම් 6ක් ඇත → 2,000,000." },
+  { part:"ස්ථානීය අගය", q:"19,432,871 හි 9 හි ස්ථානීය අගය කුමක්ද?", opts:["9,000,000","900,000","90,000","90,000,000"], ans:0, tip:"9 පසු ඉලක්කම් 6ක් ඇත → 9,000,000." },
+  { part:"ස්ථානීය අගය", q:"3,408,912 හි 8 හි ස්ථානීය අගය කුමක්ද?", opts:["8,000","80,000","800","800,000"], ans:0, tip:"8 පසු ඉලක්කම් 3ක් ඇත → 8,000." },
+  { part:"ස්ථානීය අගය", q:"645,120,000 හි 6 හි ස්ථානීය අගය කුමක්ද?", opts:["600,000,000","60,000,000","6,000,000","6,000,000,000"], ans:0, tip:"6 පසු ඉලක්කම් 8ක් ඇත → 600,000,000." },
+  { part:"ස්ථානීය අගය", q:"78,654 හි 7 හි ස්ථානීය අගය කුමක්ද?", opts:["70,000","7,000","700,000","700"], ans:0, tip:"7 පසු ඉලක්කම් 4ක් ඇත → 70,000." }
+];
+
+function applyPhoto(src) {
+  const finalSrc = src || DEFAULT_SVG;
+  document.getElementById("teacherImg").src = finalSrc;
+  document.getElementById("coachImg").src = finalSrc;
+}
+
+function speak(text) {
+  if (!soundOn || !("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "si-LK";
+    u.rate = 1.0;
+    window.speechSynthesis.speak(u);
+  } catch (_) {}
+}
+
+function beep(ok) {
+  if (!soundOn) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = ok ? "triangle" : "sawtooth";
+    o.frequency.value = ok ? 660 : 220;
+    g.gain.value = 0.14;
+    o.connect(g); g.connect(ctx.destination);
+    o.start();
+    setTimeout(() => { o.stop(); ctx.close(); }, ok ? 240 : 320);
+  } catch (_) {}
+}
+
+function gradeFromScore(s) {
+  if (s >= 75) return "A";
+  if (s >= 55) return "B";
+  if (s >= 35) return "C";
+  return "D";
+}
+
+function renderQuestion() {
+  const item = QUESTIONS[idx];
+  document.getElementById("qCounter").textContent = `ප්‍රශ්නය ${idx + 1} / ${QUESTIONS.length}`;
+  document.getElementById("qPart").textContent = item.part;
+  document.getElementById("qScore").textContent = `ලකුණු: ${score}`;
+  document.getElementById("qText").textContent = item.q;
+  document.getElementById("coach").classList.remove("show");
+  document.getElementById("nextBtn").style.display = "none";
+
+  const optsEl = document.getElementById("opts");
+  optsEl.innerHTML = "";
+  const letters = ["A", "B", "C", "D"];
+  item.opts.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.type = "button";
+    b.textContent = `${letters[i]}. ${opt}`;
+    b.onclick = () => pick(i, b);
+    optsEl.appendChild(b);
+  });
+}
+
+function pick(choice, btn) {
+  const item = QUESTIONS[idx];
+  const all = [...document.querySelectorAll(".opt")];
+  all.forEach(el => el.disabled = true);
+
+  const ok = choice === item.ans;
+  if (ok) score += 4;
+  answers.push({ q: idx + 1, ok, choice, ans: item.ans });
+
+  btn.classList.add(ok ? "correct" : "wrong");
+  all[item.ans].classList.add("correct");
+
+  document.getElementById("qScore").textContent = `ලකුණු: ${score}`;
+  document.getElementById("coachTitle").textContent = ok
+    ? "නිවැරදියි! (+4 ලකුණු)"
+    : `වැරදියි — නිවැරදි පිළිතුර: ${["A","B","C","D"][item.ans]}. ${item.opts[item.ans]}`;
+  document.getElementById("coachSteps").textContent = item.tip;
+  document.getElementById("coach").classList.add("show");
+  document.getElementById("nextBtn").textContent = idx === QUESTIONS.length - 1 ? "සහතිකය බලන්න" : "ඊළඟ ප්‍රශ්නය →";
+  document.getElementById("nextBtn").style.display = "inline-block";
+
+  beep(ok);
+  speak(ok ? "නිවැරදියි. " + item.tip : "වැරදියි. " + item.tip);
+}
+
+function showCert(name, finalScore) {
+  const g = gradeFromScore(finalScore);
+  document.getElementById("startCard").style.display = "none";
+  document.getElementById("quizCard").style.display = "none";
+  document.getElementById("certCard").classList.add("show");
+  document.getElementById("certName").textContent = name;
+  document.getElementById("certGrade").textContent = g;
+  document.getElementById("certMarks").textContent = `ලකුණු: ${finalScore} / 100`;
+
+  const msg = encodeURIComponent(
+    `6 ශ්‍රේණිය ගණිතය (සංඛ්‍යා අවබෝධය)\nනම: ${name}\nලකුණු: ${finalScore}/100\nසාමාර්ථය: ${g}`
+  );
+  document.getElementById("waLink").href = `https://wa.me/94718381690?text=${msg}`;
+  speak(`සුබ පැතුම් ${name}. ඔබේ සාමාර්ථය ${g}. ලකුණු ${finalScore}.`);
+}
+
+document.getElementById("photoInput").addEventListener("change", (e) => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try { localStorage.setItem(PHOTO_KEY, r.result); } catch (_) {}
+    applyPhoto(r.result);
+  };
+  r.readAsDataURL(f);
+});
+
+document.getElementById("soundBtn").addEventListener("click", (e) => {
+  soundOn = !soundOn;
+  e.target.textContent = soundOn ? "🔊 හඬ: ON" : "🔇 හඬ: OFF";
+  if (!soundOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+});
+
+document.getElementById("startBtn").addEventListener("click", () => {
+  const name = document.getElementById("studentName").value.trim();
+  if (!name) return alert("කරුණාකර දරුවාගේ නම ඇතුළත් කරන්න.");
+  document.getElementById("startCard").style.display = "none";
+  document.getElementById("quizCard").style.display = "block";
+  idx = 0; score = 0; answers = [];
+  renderQuestion();
+});
+
+document.getElementById("nextBtn").addEventListener("click", () => {
+  if (idx < QUESTIONS.length - 1) {
+    idx++;
+    renderQuestion();
+  } else {
+    const name = document.getElementById("studentName").value.trim() || "ශිෂ්‍යයා";
+    try { localStorage.setItem(LOCK_KEY, JSON.stringify({ name, score })); } catch (_) {}
+    showCert(name, score);
+  }
+});
+
+(function init() {
+  let savedPhoto = null;
+  try { savedPhoto = localStorage.getItem(PHOTO_KEY); } catch (_) {}
+  applyPhoto(savedPhoto);
+
+  try {
+    const locked = JSON.parse(localStorage.getItem(LOCK_KEY) || "null");
+    if (locked && locked.name) showCert(locked.name, locked.score);
+  } catch (_) {}
+})();
+</script>
+</body>
+</html>
